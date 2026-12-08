@@ -1,6 +1,6 @@
 /* global XLSX, JSZip, Factura, Listado, EMISOR */
 // Lee el "Listado mensual alquileres", arma una liquidación X por inquilino
-// y separa los honorarios para hacerlos en ARCA.
+// y lista aparte los honorarios para hacerlos en ARCA (también van en la X).
 
 const $ = (id) => document.getElementById(id);
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
@@ -54,7 +54,7 @@ function mostrarError(t) { $("error").textContent = t; $("error").classList.remo
 function mostrarRevision() {
   const conAvisos = datos.inquilinos.filter((i) => i.avisos.length).length;
   const filas = datos.inquilinos.map((i, n) => {
-    const x = i.items.filter((it) => !esHonorario(it.concepto));
+    const x = i.items; // los honorarios también van en la X
     const h = i.items.filter((it) => esHonorario(it.concepto));
     const total = x.reduce((s, it) => s + it.importe, 0);
     let ajuste = "";
@@ -115,7 +115,7 @@ async function generar() {
     for (const inq of datos.inquilinos.filter((i) => i.emitir)) {
       const items = inq.items.map((it) => ({ ...it, concepto: conMes(it.concepto) }));
       items.filter((it) => esHonorario(it.concepto)).forEach((it) => enArca.push({ cliente: inq.cliente, ...it }));
-      const x = items.filter((it) => !esHonorario(it.concepto));
+      const x = items; // la X lleva todo, honorarios incluidos (además van a la lista de ARCA)
       if (!x.length) continue;
       const { blob, total } = Factura.crearComprobante(EMISOR, inq.cliente, x, numero, fecha, copias);
       const nombre = inq.cliente.nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w -]/g, "").trim().replace(/\s+/g, "_");
