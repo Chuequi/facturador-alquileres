@@ -44,12 +44,19 @@
   .msg.err { background:#ffebe9; color:#a40e26; }
   .oculto { display:none; }
   .scroll { overflow-x:auto; }
+  .marca { text-align:center; background:#fff; padding:14px; border-radius:14px; border-bottom:4px solid #04903f; margin-bottom:20px; }
+  .marca img { max-width:100%; height:auto; width:560px; }
+  .hola { display:flex; gap:18px; align-items:center; margin-bottom:8px; }
+  .hola img { width:96px; height:96px; border-radius:50%; object-fit:cover; border:3px solid #04903f; flex:none; }
+  .hola .sub { margin-bottom:16px; }
+  @media (max-width:600px){ .hola img { width:72px; height:72px; } .hola h1 { font-size:24px; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>Liquidaciones de alquileres</h1>
-  <p class="sub">Arma las liquidaciones X del mes a partir del listado de alquileres, y la lista de honorarios para hacer en ARCA.</p>
+  <header class="marca"><img src="logo.png" alt="Administraciones y Mandatos"></header>
+  <div class="hola"><img src="foto.jpg" alt=""><div><h1>Liquidaciones de alquileres</h1>
+  <p class="sub">Arma las liquidaciones X del mes a partir del listado de alquileres, y la lista de honorarios para hacer en ARCA.</p></div></div>
 
   <section class="paso">
     <h2><span class="num">1</span> Elegí el listado de alquileres</h2>
