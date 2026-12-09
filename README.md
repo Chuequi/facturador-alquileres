@@ -20,7 +20,7 @@ Hoja `ALQUILERES`; fila 1 con un mes por columna. Cada inquilino empieza en la f
 columna D dice "Alquiler" (columna A: `APELLIDO NOMBRE (Propietario) DNI ...`) y termina en
 "TOTAL". Cada concepto con importe en la columna del mes pasa a la liquidación; "Alquiler"
 se muestra como "Por cuenta y orden alq. <mes>". Los conceptos que dicen "honor..." van a la
-lista de ARCA y no a la liquidación. Los datos del emisor están en `config.js`.
+liquidación y también a la lista de ARCA. Los datos del emisor están en `config.js`.
 
 Numeración: AAMM + orden dentro del mes (diciembre 2026: 26120001, 26120002, ...), así no
 depende de la PC que se use.

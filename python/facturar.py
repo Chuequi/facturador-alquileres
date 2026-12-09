@@ -180,8 +180,8 @@ def generar(periodo_txt, fecha_txt=None, sin_actualizar=False):
         cliente = {"tipo_doc": ct.get("tipo_doc") or "DNI", "nro_doc": ct.get("nro_doc") or "",
                    "nombre": ct["inquilino"], "condicion_iva": ct.get("condicion_iva") or "Consumidor Final",
                    "domicilio": ct.get("domicilio") or "", "condicion_venta": ct.get("condicion_venta") or "Contado"}
-        # Los honorarios se facturan oficialmente en ARCA: van a la lista aparte, no al PDF X
-        items = [it for it in todos if not es_honorario(it["concepto"])]
+        # Los honorarios van en el PDF X y además en la lista aparte para facturarlos en ARCA
+        items = list(todos)
         for it in todos:
             if es_honorario(it["concepto"]):
                 en_arca.append((cliente, it))
