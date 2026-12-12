@@ -39,7 +39,7 @@ function procesar() {
   try {
     const { a, m } = periodo();
     datos = Listado.leerListado(libro, a, m, XLSX);
-    datos.inquilinos.forEach((i) => (i.emitir = true));
+    datos.inquilinos.forEach((i) => (i.emitir = false)); // arrancan sin tildar
     $("nombreArchivo").textContent = `${libro._nombre} · ${datos.inquilinos.length} inquilinos`;
     mostrarRevision();
   } catch (e) {
@@ -71,8 +71,8 @@ function mostrarRevision() {
       <td class="n">${pesos(total)}</td></tr>`;
   });
   $("resumenRevision").innerHTML = conAvisos
-    ? `<span class="tag rojo">⚠ ${conAvisos} con algo para revisar</span> Destildá los que no quieras emitir.`
-    : "Destildá los que no quieras emitir.";
+    ? `<span class="tag rojo">⚠ ${conAvisos} con algo para revisar</span> Tildá los que quieras emitir.`
+    : "Tildá los que quieras emitir.";
   $("tabla").innerHTML = `<tr><th></th><th>Inquilino</th><th>Conceptos</th><th class="n">Total</th></tr>${filas.join("")}`;
   $("omitidos").innerHTML = datos.omitidos.length
     ? `<details><summary>${datos.omitidos.length} renglones del Excel que no se emiten</summary><ul>${
@@ -80,7 +80,31 @@ function mostrarRevision() {
     : "";
   ["paso2", "paso3"].forEach((p) => $(p).classList.remove("oculto"));
   $("paso4").classList.add("oculto");
+  actualizarCuenta();
   $("listo").classList.add("oculto");
+}
+
+// Muestra cuántos están tildados y habilita "Generar" solo si hay alguno.
+function actualizarCuenta() {
+  if (!datos) return;
+  const n = datos.inquilinos.filter((i) => i.emitir).length;
+  const total = datos.inquilinos.length;
+  $("cuenta").textContent = `${n} de ${total} tildados`;
+  $("generar").disabled = n === 0;
+  $("generar").textContent = n ? `Generar ${n} liquidaci${n === 1 ? "ón" : "ones"}` : "Generar liquidaciones";
+  $("avisoNada").classList.toggle("oculto", n > 0);
+}
+
+function marcarTodos(valor) {
+  if (!datos) return;
+  datos.inquilinos.forEach((i) => (i.emitir = valor));
+  document.querySelectorAll("#tabla input[type=checkbox]").forEach((c) => {
+    c.checked = valor;
+    c.closest("tr").classList.toggle("apagado", !valor);
+  });
+  $("listo").classList.add("oculto");
+  $("paso4").classList.add("oculto");
+  actualizarCuenta();
 }
 
 async function cargar(file) {
@@ -109,6 +133,10 @@ async function generar() {
     const pv = String(EMISOR.punto_venta).padStart(5, "0");
     const zip = new JSZip();
     const carpeta = zip.folder(`Liquidaciones ${etiqueta}`);
+    if (!datos.inquilinos.some((i) => i.emitir)) {
+      mostrarError("No hay ningún inquilino tildado. Tildá al menos uno en el paso 2.");
+      return;
+    }
     const enArca = [], resumen = [["Número", "Inquilino", "Documento", "Propietario", "Total"]];
     let cantidad = 0, suma = 0;
 
@@ -151,7 +179,8 @@ async function generar() {
   } catch (e) {
     mostrarError("Algo salió mal al generar: " + e.message);
   } finally {
-    btn.disabled = false; btn.textContent = "Generar liquidaciones";
+    btn.disabled = false;
+    actualizarCuenta();
   }
 }
 
@@ -178,6 +207,9 @@ document.addEventListener("change", (e) => {
   if (i === undefined || !datos) return;
   datos.inquilinos[+i].emitir = e.target.checked;
   e.target.closest("tr").classList.toggle("apagado", !e.target.checked);
+  $("listo").classList.add("oculto");
+  $("paso4").classList.add("oculto");
+  actualizarCuenta();
 });
 
 llenarMeses();
@@ -185,6 +217,8 @@ $("fecha").value = hoyISO();
 $("mes").addEventListener("change", procesar);
 $("archivo").addEventListener("change", (e) => e.target.files[0] && cargar(e.target.files[0]));
 $("generar").addEventListener("click", generar);
+$("marcarTodos").addEventListener("click", () => marcarTodos(true));
+$("desmarcarTodos").addEventListener("click", () => marcarTodos(false));
 const zona = $("zona");
 zona.addEventListener("dragover", (e) => { e.preventDefault(); zona.style.borderColor = "var(--accent)"; });
 zona.addEventListener("dragleave", () => (zona.style.borderColor = ""));
